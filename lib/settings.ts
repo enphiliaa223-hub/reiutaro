@@ -31,6 +31,7 @@ export interface NormalizedSettings {
   aboutBio: string;
   footerSocials: FooterSocial[];
   maintenanceMode: boolean;
+  waNumber: string;
 }
 
 export const DEFAULT_SETTINGS: NormalizedSettings = {
@@ -56,6 +57,7 @@ export const DEFAULT_SETTINGS: NormalizedSettings = {
     { label: "Instagram", url: "" },
   ],
   maintenanceMode: false,
+  waNumber: "",
 };
 
 function asString(value: unknown, fallback: string): string {
@@ -112,5 +114,6 @@ export function normalizeSettings(settings: SiteSettings | null): NormalizedSett
     aboutBio: asString(settings.about_bio ?? settings.hero_description, DEFAULT_SETTINGS.aboutBio),
     footerSocials,
     maintenanceMode: asBool(settings.maintenance_mode, false),
+    waNumber: asString(settings.wa_number, DEFAULT_SETTINGS.waNumber),
   };
 }

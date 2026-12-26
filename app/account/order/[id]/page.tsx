@@ -3,6 +3,8 @@ import Link from "next/link";
 import { notFound } from "next/navigation";
 import { requireUser } from "@/lib/auth/session";
 import { getMyOrder } from "@/lib/queries/store";
+import { getSiteSettings } from "@/lib/queries/content";
+import { normalizeSettings } from "@/lib/settings";
 import { formatCurrency } from "@/lib/utils";
 import { ORDER_STATUS_META } from "@/lib/constants/orders";
 
@@ -26,6 +28,30 @@ export default async function OrderDetailPage({
   if (!order) notFound();
 
   const meta = ORDER_STATUS_META[order.status as keyof typeof ORDER_STATUS_META];
+
+  const settings = await getSiteSettings();
+  const { waNumber } = normalizeSettings(settings);
+  const needsPayment = order.status === "pending" || order.status === "awaiting_payment";
+  const waDigits = waNumber.replace(/\D/g, "");
+  const waHref =
+    needsPayment && waDigits
+      ? (() => {
+          const lines = [
+            "Halo! Saya ingin melanjutkan pembayaran pesanan saya:",
+            "",
+            `- No. Pesanan: ${order.orderNumber}`,
+            `- Total: ${formatCurrency(order.total, order.currency)}`,
+            "",
+            "Detail item:",
+            ...order.items.map(
+              (i) => `- ${i.productName} x${i.quantity} = ${formatCurrency(i.subtotal, order.currency)}`,
+            ),
+            "",
+            "Mohon info cara pembayarannya. Terima kasih!",
+          ];
+          return `https://wa.me/${waDigits}?text=${encodeURIComponent(lines.join("\n"))}`;
+        })()
+      : null;
 
   return (
     <div>
@@ -53,6 +79,26 @@ export default async function OrderDetailPage({
       </div>
 
       <p className="mt-3 text-sm text-ink-300">{meta?.text ?? ""}</p>
+
+      {waHref ? (
+        <div className="mt-4 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4">
+          <h2 className="text-sm font-semibold text-emerald-300">
+            Langkah pembayaran
+          </h2>
+          <p className="mt-1 text-sm text-ink-300">
+            Konfirmasi pembayaran dilakukan manual oleh admin. Kirim detail pesanan ini
+            ke WhatsApp admin untuk menyelesaikan pembayaran.
+          </p>
+          <a
+            href={waHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-3 inline-flex items-center gap-2 rounded-lg bg-emerald-500 px-4 py-2 text-sm font-semibold text-emerald-950 transition-colors hover:bg-emerald-400"
+          >
+            Bayar via WhatsApp
+          </a>
+        </div>
+      ) : null}
 
       <div className="mt-6 space-y-4">
         <div className="rounded-xl border border-ink-800 bg-ink-900/60 p-4">

@@ -24,6 +24,7 @@ const TYPES: Record<string, "string" | "boolean" | "number" | "json"> = {
   about_bio: "string",
   footer_socials: "json",
   maintenance_mode: "boolean",
+  wa_number: "string",
 };
 
 const SECTIONS: { title: string; keys: string[] }[] = [
@@ -31,6 +32,7 @@ const SECTIONS: { title: string; keys: string[] }[] = [
   { title: "Hero (Beranda)", keys: ["hero_kicker", "hero_tagline", "hero_description"] },
   { title: "Opening Screen", keys: ["opening_enabled", "opening_duration", "opening_title", "opening_subtitle", "opening_show_skip"] },
   { title: "Tentang", keys: ["about_bio"] },
+  { title: "Kontak & Pembayaran", keys: ["wa_number"] },
   { title: "Footer", keys: ["footer_socials"] },
   { title: "Lainnya", keys: ["maintenance_mode"] },
 ];

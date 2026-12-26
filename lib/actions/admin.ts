@@ -328,6 +328,7 @@ const SETTING_KEYS: Record<string, "string" | "boolean" | "number"> = {
   about_bio: "string",
   footer_socials: "string",
   maintenance_mode: "boolean",
+  wa_number: "string",
 };
 
 export async function saveSettings(entries: { key: string; value: string }[]): Promise<ActionResult> {
